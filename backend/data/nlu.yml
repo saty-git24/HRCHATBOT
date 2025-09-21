@@ -1,0 +1,287 @@
+version: "3.1"
+
+nlu:
+  - intent: greet
+    examples: |
+      - hi
+      - hello
+      - hey there
+      - good morning
+      - good evening
+      - hi there
+      - hello bot
+      - hey
+
+  - intent: goodbye
+    examples: |
+      - bye
+      - goodbye
+      - see you
+      - talk later
+      - catch you later
+      - see you later
+      - bye bye
+      - take care
+
+  - intent: bot_challenge
+    examples: |
+      - are you a bot?
+      - what are you?
+      - are you human?
+      - are you real?
+      - what kind of bot are you?
+
+  - intent: apply_leave
+    examples: |
+      - I want to apply for leave
+      - Apply for a vacation
+      - Can I take a day off?
+      - apply leave from tomorrow
+      - I need leave from [2024-01-15](from_date) to [2024-01-17](to_date)
+      - Apply for leave from [2024-02-01](from_date) to [2024-02-05](to_date)
+      - I want leave for [personal work](reason)
+      - Need [medical leave](leave_type) from [tomorrow](from_date)
+      - Apply [vacation](leave_type) for [family function](reason)
+      - I want to take leave from [2024-03-10](from_date) to [2024-03-12](to_date)
+      - [Emergency leave](leave_type) needed for [family emergency](reason)
+      - Book leave from [next Monday](from_date)
+      - I want to apply for [sick leave](leave_type)
+      - Apply for [casual leave](leave_type)
+      - [annual leave](leave_type)
+      - [sick leave](leave_type)
+      - [casual leave](leave_type)
+      - [earned leave](leave_type)
+      - I need [sick leave](leave_type)
+      - Please grant me [annual leave](leave_type)
+      - Apply [vacation](leave_type) for [family function](reason)
+      - [emergency leave](leave_type) needed for [family emergency](reason)
+      - [03/10/2024](from_date) 
+      - [03/12/2024](to_date)
+
+  - intent: check_leave_balance
+    examples: |
+      - How many leaves do I have?
+      - Show my leave balance
+      - What's my leave status?
+      - Check leave balance
+      - How much leave remaining?
+      - Leave balance check
+      - What's my remaining leave?
+
+  - intent: log_timesheet
+    examples: |
+      - I want to log my timesheet
+      - Fill timesheet
+      - Log today's work
+      - Enter hours worked
+      - Submit timesheet
+      - Log [8](hours) hours for [2024-01-15](date)
+      - I worked [6.5](hours) hours on [development](task)
+      - Timesheet for [today](date) - [coding](task) [7](hours) hours
+      - Fill timesheet for [yesterday](date)
+      - Log [4](hours) hours of [testing](task) work
+      - Submit timesheet for [2024-02-20](date) with [8.5](hours) hours
+      - I did [project management](task) for [3](hours) hours
+      - Worked on [bug fixes](task) for [5](hours) hours on [2024-01-10](date)
+
+  - intent: check_timesheet_status
+    examples: |
+      - Check my timesheet status
+      - Has my timesheet been approved?
+      - What's the status of my timesheet?
+      - Check timesheet for [2024-01-15](date)
+      - Status of timesheet for [yesterday](date)
+      - Timesheet status for [last Monday](date)
+      - Is my timesheet approved for [2024-02-01](date)?
+      - Show timesheet status
+
+  - intent: leave_policy
+    examples: |
+      - What is the leave policy?
+      - How many annual leaves do we get?
+      - Tell me about the leave rules
+      - Leave policy details
+      - Can you explain the overall leave policy?
+      - Where can I find the company's leave rules?
+      - What are the rules for taking sick or annual leave?
+
+
+  - intent: timesheet_help 
+    examples: |
+      - How to fill timesheet?
+      - What's the format for timesheet?
+      - Can I log work hours here?
+      - Timesheet help
+      - How does timesheet work?
+      - Timesheet instructions
+
+  - intent: wfh_policy
+    examples: |
+      - What is the WFH policy?
+      - Can I work from home?
+      - How many WFH days are allowed?
+      - Work from home policy
+      - Remote work rules
+      - WFH guidelines
+
+  - intent: holiday_list
+    examples: |
+      - Show me the holiday list
+      - Upcoming holidays?
+      - What holidays do we have?
+      - Holiday calendar
+      - Public holidays
+      - Festival holidays
+
+  - intent: team_transfer
+    examples: |
+      - How do I transfer teams?
+      - I want to move to another team
+      - What's the team transfer policy?
+      - Internal transfer process
+      - Change teams
+      - Move to different team
+
+  - intent: salary_slip
+    examples: |
+      - Where can I see my salary slip?
+      - Download payslip
+      - Get latest salary slip
+      - Show salary details
+      - Monthly payslip
+      - Salary statement
+
+  - intent: reimbursement_info
+    examples: |
+      - How to claim reimbursement?
+      - Reimbursement process?
+      - Submit bills for reimbursement?
+      - Expense claim
+      - Reimburse expenses
+      - Travel reimbursement
+
+  - intent: tax_details
+    examples: |
+      - Show tax deductions
+      - Where can I find tax details?
+      - Income tax breakdown?
+      - Tax information
+      - TDS details
+      - Form 16
+
+  - intent: bank_update
+    examples: |
+      - How to update bank details?
+      - Change salary account
+      - Update my account info
+      - Bank account change
+      - Modify bank details
+      - Update banking information
+
+  - intent: laptop_issue
+    examples: |
+      - My laptop is not working
+      - Laptop issue
+      - Request laptop repair
+      - Computer problem
+      - Hardware issue
+      - Laptop malfunction
+
+  - intent: network_issue
+    examples: |
+      - Network is down
+      - Can't connect to Wi-Fi
+      - Internet issue in office
+      - Network problem
+      - WiFi not working
+      - Connectivity issue
+
+  - intent: software_install
+    examples: |
+      - Install new software
+      - Request software installation
+      - I need software access
+      - Software request
+      - Install application
+      - Need new software
+
+  - intent: email_access
+    examples: |
+      - Can't access email
+      - Email not working
+      - Outlook login failed
+      - Email issue
+      - Email access problem
+      - Outlook not opening
+
+  - intent: id_card
+    examples: |
+      - Lost my ID card
+      - Request new ID
+      - ID badge replacement
+      - New identity card
+      - ID card reissue
+      - Replace ID badge
+
+  - intent: parking_pass
+    examples: |
+      - Request parking pass
+      - Apply for parking
+      - How to get parking access?
+      - Parking permit
+      - Vehicle parking
+      - Parking space request
+
+  - intent: desk_booking
+    examples: |
+      - Book a desk
+      - Reserve desk for tomorrow
+      - Desk booking system?
+      - Seat reservation
+      - Book workstation
+      - Reserve workspace
+
+  - intent: cafeteria_time
+    examples: |
+      - When is cafeteria open?
+      - Cafeteria timings?
+      - Lunch schedule?
+      - Food court hours
+      - Canteen timing
+      - Meal times
+
+  - intent: company_policies
+    examples: |
+      - Show company policies
+      - HR rules and policies
+      - Where can I read policies?
+      - Company guidelines
+      - HR policies
+      - Company rules
+
+  - intent: employee_directory
+    examples: |
+      - Search for employee
+      - Employee contacts
+      - Internal directory?
+      - Find colleague
+      - Employee lookup
+      - Staff directory
+
+  - intent: escalation_matrix
+    examples: |
+      - Whom to escalate issues to?
+      - Escalation process
+      - Team escalation contacts?
+      - Escalation hierarchy
+      - Report issues to
+      - Management escalation
+
+  - intent: contact_support
+    examples: |
+      - Contact IT support
+      - I need help
+      - Raise a support ticket
+      - Get support
+      - Help desk
+      - Technical support

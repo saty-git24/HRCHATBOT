@@ -1,0 +1,141 @@
+version: "3.1"
+
+stories:
+
+- story: greeting and exit
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: goodbye
+    - action: utter_goodbye
+
+- story: apply for leave
+  steps:
+    - intent: apply_leave
+    - action: leave_form
+    - active_loop: leave_form
+    - active_loop: null
+    - action: action_submit_leave
+
+- story: check leave balance
+  steps:
+    - intent: check_leave_balance
+    - action: action_check_leave_balance
+
+- story: log timesheet
+  steps:
+    - intent: log_timesheet
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - active_loop: null
+    - action: action_submit_timesheet
+
+- story: check timesheet
+  steps:
+    - intent: check_timesheet_status
+    - action: action_check_timesheet_status
+
+- story: leave policy inquiry
+  steps:
+    - intent: leave_policy
+    - action: utter_leave_policy
+
+- story: timesheet help
+  steps:
+    - intent: timesheet_help
+    - action: utter_timesheet_help
+
+- story: WFH policy inquiry
+  steps:
+    - intent: wfh_policy
+    - action: utter_wfh_policy
+
+- story: holiday list inquiry
+  steps:
+    - intent: holiday_list
+    - action: utter_holiday_list
+
+- story: team transfer inquiry
+  steps:
+    - intent: team_transfer
+    - action: utter_team_transfer
+
+- story: salary slip
+  steps:
+    - intent: salary_slip
+    - action: utter_salary_slip
+
+- story: reimbursement query
+  steps:
+    - intent: reimbursement_info
+    - action: utter_reimbursement_info
+
+- story: tax details
+  steps:
+    - intent: tax_details
+    - action: utter_tax_details
+
+- story: bank update
+  steps:
+    - intent: bank_update
+    - action: utter_bank_update
+
+- story: laptop issue
+  steps:
+    - intent: laptop_issue
+    - action: utter_laptop_issue
+
+- story: network issue
+  steps:
+    - intent: network_issue
+    - action: utter_network_issue
+
+- story: software installation
+  steps:
+    - intent: software_install
+    - action: utter_software_install
+
+- story: email access issue
+  steps:
+    - intent: email_access
+    - action: utter_email_access
+
+- story: ID card request
+  steps:
+    - intent: id_card
+    - action: utter_id_card
+
+- story: parking pass request
+  steps:
+    - intent: parking_pass
+    - action: utter_parking_pass
+
+- story: desk booking
+  steps:
+    - intent: desk_booking
+    - action: utter_desk_booking
+
+- story: cafeteria time
+  steps:
+    - intent: cafeteria_time
+    - action: utter_cafeteria_time
+
+- story: company policies
+  steps:
+    - intent: company_policies
+    - action: utter_company_policies
+
+- story: employee directory
+  steps:
+    - intent: employee_directory
+    - action: utter_employee_directory
+
+- story: escalation matrix
+  steps:
+    - intent: escalation_matrix
+    - action: utter_escalation_matrix
+
+- story: contact support
+  steps:
+    - intent: contact_support
+    - action: utter_contact_support
