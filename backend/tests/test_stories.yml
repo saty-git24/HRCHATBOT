@@ -1,0 +1,839 @@
+version: "3.1"
+
+test_stories:
+
+# =============================================================================
+# GREETING AND BASIC INTERACTION TESTS
+# =============================================================================
+
+- test_story: basic greeting flow
+  steps:
+    - user: |
+        hello
+      intent: greet
+    - action: utter_greet
+    - user: |
+        goodbye
+      intent: goodbye
+    - action: utter_goodbye
+
+- test_story: bot challenge
+  steps:
+    - user: |
+        are you a bot?
+      intent: bot_challenge
+    - action: utter_iamabot
+
+# =============================================================================
+# LEAVE APPLICATION TESTS - HAPPY PATH
+# =============================================================================
+
+- test_story: apply leave with complete information
+  steps:
+    - user: |
+        I want to apply for sick leave from 2024-12-25 to 2024-12-27 for medical treatment
+      intent: apply_leave
+      entities:
+        - leave_type: sick leave
+        - from_date: 2024-12-25
+        - to_date: 2024-12-27
+        - reason: medical treatment
+    - action: leave_form
+    - active_loop: leave_form
+    - action: action_submit_leave
+    - active_loop: null
+
+- test_story: apply leave step by step
+  steps:
+    - user: |
+        I want to apply for leave
+      intent: apply_leave
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: leave_type
+    - action: utter_ask_leave_type
+    - user: |
+        annual leave
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - leave_type: annual leave
+        - requested_slot: from_date
+    - action: utter_ask_from_date
+    - user: |
+        2024-12-20
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - from_date: 2024-12-20
+        - requested_slot: to_date
+    - action: utter_ask_to_date
+    - user: |
+        2024-12-22
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - to_date: 2024-12-22
+        - requested_slot: reason
+    - action: utter_ask_reason
+    - user: |
+        family vacation
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - reason: family vacation
+        - requested_slot: null
+    - action: action_submit_leave
+    - active_loop: null
+
+- test_story: apply leave with relative dates
+  steps:
+    - user: |
+        I need sick leave from tomorrow to next week
+      intent: apply_leave
+      entities:
+        - leave_type: sick leave
+        - from_date: tomorrow
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: to_date
+    - action: utter_ask_to_date
+    - user: |
+        2024-12-30
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - requested_slot: reason
+    - action: utter_ask_reason
+    - user: |
+        medical checkup
+      intent: apply_leave
+    - action: leave_form
+    - active_loop: null
+    - action: action_submit_leave
+
+# =============================================================================
+# LEAVE APPLICATION TESTS - VALIDATION ERRORS
+# =============================================================================
+
+- test_story: invalid leave type validation
+  steps:
+    - user: |
+        I want to apply for leave
+      intent: apply_leave
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: leave_type
+    - action: utter_ask_leave_type
+    - user: |
+        holiday leave
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - leave_type: null
+        - requested_slot: leave_type
+    - action: utter_ask_leave_type
+    - user: |
+        sick leave
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - leave_type: sick leave
+        - requested_slot: from_date
+
+- test_story: invalid date format validation
+  steps:
+    - user: |
+        I want casual leave
+      intent: apply_leave
+      entities:
+        - leave_type: casual leave
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: from_date
+    - action: utter_ask_from_date
+    - user: |
+        25/12/2024
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - from_date: null
+        - requested_slot: from_date
+    - action: utter_ask_from_date
+    - user: |
+        2024-12-25
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - from_date: 2024-12-25
+        - requested_slot: to_date
+
+- test_story: end date before start date validation
+  steps:
+    - user: |
+        Apply for vacation from 2024-12-25
+      intent: apply_leave
+      entities:
+        - leave_type: vacation
+        - from_date: 2024-12-25
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: to_date
+    - action: utter_ask_to_date
+    - user: |
+        2024-12-20
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - to_date: null
+        - requested_slot: to_date
+    - action: utter_ask_to_date
+    - user: |
+        2024-12-27
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - to_date: 2024-12-27
+        - requested_slot: reason
+
+- test_story: no reason provided
+  steps:
+    - user: |
+        Emergency leave from 2024-12-30 to 2024-12-31
+      intent: apply_leave
+      entities:
+        - leave_type: emergency leave
+        - from_date: 2024-12-30
+        - to_date: 2024-12-31
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: reason
+    - action: utter_ask_reason
+    - user: |
+        no
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - reason: No reason provided
+        - requested_slot: null
+    - action: action_submit_leave
+    - active_loop: null
+
+# =============================================================================
+# TIMESHEET TESTS - HAPPY PATH
+# =============================================================================
+
+- test_story: log timesheet with complete information
+  steps:
+    - user: |
+        I worked 8 hours on 2024-12-20 on development tasks
+      intent: log_timesheet
+      entities:
+        - hours: 8
+        - date: 2024-12-20
+        - task: development tasks
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - action: action_submit_timesheet
+    - active_loop: null
+
+- test_story: log timesheet step by step
+  steps:
+    - user: |
+        I want to log my timesheet
+      intent: log_timesheet
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - slot_was_set:
+        - requested_slot: date
+    - action: utter_ask_date
+    - user: |
+        today
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - requested_slot: hours
+    - action: utter_ask_hours
+    - user: |
+        8
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - hours: 8
+        - requested_slot: task
+    - action: utter_ask_task
+    - user: |
+        client meetings and code review
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - task: client meetings and code review
+        - requested_slot: null
+    - action: action_submit_timesheet
+    - active_loop: null
+
+- test_story: log timesheet with half day
+  steps:
+    - user: |
+        Fill timesheet for yesterday
+      intent: log_timesheet
+      entities:
+        - date: yesterday
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - slot_was_set:
+        - requested_slot: hours
+    - action: utter_ask_hours
+    - user: |
+        half day
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - hours: 4.0
+        - requested_slot: task
+    - action: utter_ask_task
+    - user: |
+        documentation work
+      intent: log_timesheet
+    - action: timesheet_form
+    - active_loop: null
+    - action: action_submit_timesheet
+
+# =============================================================================
+# TIMESHEET TESTS - VALIDATION ERRORS
+# =============================================================================
+
+- test_story: invalid timesheet date format
+  steps:
+    - user: |
+        Log timesheet
+      intent: log_timesheet
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - slot_was_set:
+        - requested_slot: date
+    - action: utter_ask_date
+    - user: |
+        20/12/2024
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - date: null
+        - requested_slot: date
+    - action: utter_ask_date
+    - user: |
+        2024-12-20
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - date: 2024-12-20
+        - requested_slot: hours
+
+- test_story: invalid hours validation
+  steps:
+    - user: |
+        Timesheet for today
+      intent: log_timesheet
+      entities:
+        - date: today
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - slot_was_set:
+        - requested_slot: hours
+    - action: utter_ask_hours
+    - user: |
+        25
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - hours: null
+        - requested_slot: hours
+    - action: utter_ask_hours
+    - user: |
+        8.5
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - hours: 8.5
+        - requested_slot: task
+
+- test_story: empty task validation
+  steps:
+    - user: |
+        Log 7 hours for 2024-12-20
+      intent: log_timesheet
+      entities:
+        - hours: 7
+        - date: 2024-12-20
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - slot_was_set:
+        - requested_slot: task
+    - action: utter_ask_task
+    - user: |
+        
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - task: null
+        - requested_slot: task
+    - action: utter_ask_task
+    - user: |
+        bug fixes
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - task: bug fixes
+        - requested_slot: null
+    - action: action_submit_timesheet
+    - active_loop: null
+
+- test_story: overtime hours warning
+  steps:
+    - user: |
+        I worked 12 hours today on project delivery
+      intent: log_timesheet
+      entities:
+        - hours: 12
+        - date: today
+        - task: project delivery
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - action: action_submit_timesheet
+    - active_loop: null
+
+# =============================================================================
+# LEAVE BALANCE AND STATUS TESTS
+# =============================================================================
+
+- test_story: check leave balance
+  steps:
+    - user: |
+        What's my leave balance?
+      intent: check_leave_balance
+    - action: action_check_leave_balance
+
+- test_story: check leave balance variations
+  steps:
+    - user: |
+        How many leaves do I have remaining?
+      intent: check_leave_balance
+    - action: action_check_leave_balance
+
+- test_story: check timesheet status
+  steps:
+    - user: |
+        Check my timesheet status
+      intent: check_timesheet_status
+    - action: action_check_timesheet_status
+
+- test_story: check timesheet status for specific date
+  steps:
+    - user: |
+        Check timesheet status for 2024-12-20
+      intent: check_timesheet_status
+      entities:
+        - date: 2024-12-20
+    - action: action_check_timesheet_status
+
+- test_story: check timesheet status for yesterday
+  steps:
+    - user: |
+        What's my timesheet status for yesterday?
+      intent: check_timesheet_status
+      entities:
+        - date: yesterday
+    - action: action_check_timesheet_status
+
+# =============================================================================
+# POLICY AND INFORMATION TESTS
+# =============================================================================
+
+- test_story: leave policy inquiry
+  steps:
+    - user: |
+        What is the leave policy?
+      intent: leave_policy
+    - action: utter_leave_policy
+
+- test_story: timesheet help
+  steps:
+    - user: |
+        How to fill timesheet?
+      intent: timesheet_help
+    - action: utter_timesheet_help
+
+- test_story: wfh policy
+  steps:
+    - user: |
+        What is the WFH policy?
+      intent: wfh_policy
+    - action: utter_wfh_policy
+
+- test_story: holiday list
+  steps:
+    - user: |
+        Show me upcoming holidays
+      intent: holiday_list
+    - action: utter_holiday_list
+
+- test_story: team transfer policy
+  steps:
+    - user: |
+        How do I transfer teams?
+      intent: team_transfer
+    - action: utter_team_transfer
+
+# =============================================================================
+# SALARY AND FINANCIAL TESTS
+# =============================================================================
+
+- test_story: salary slip inquiry
+  steps:
+    - user: |
+        Where can I download my salary slip?
+      intent: salary_slip
+    - action: utter_salary_slip
+
+- test_story: reimbursement information
+  steps:
+    - user: |
+        How to claim reimbursement?
+      intent: reimbursement_info
+    - action: utter_reimbursement_info
+
+- test_story: tax details
+  steps:
+    - user: |
+        Show me my tax details
+      intent: tax_details
+    - action: utter_tax_details
+
+- test_story: bank account update
+  steps:
+    - user: |
+        How to update my bank details?
+      intent: bank_update
+    - action: utter_bank_update
+
+# =============================================================================
+# IT SUPPORT TESTS
+# =============================================================================
+
+- test_story: laptop issue
+  steps:
+    - user: |
+        My laptop is not working
+      intent: laptop_issue
+    - action: utter_laptop_issue
+
+- test_story: network connectivity issue
+  steps:
+    - user: |
+        Wi-Fi is not working
+      intent: network_issue
+    - action: utter_network_issue
+
+- test_story: software installation request
+  steps:
+    - user: |
+        I need new software installed
+      intent: software_install
+    - action: utter_software_install
+
+- test_story: email access problem
+  steps:
+    - user: |
+        Cannot access my email
+      intent: email_access
+    - action: utter_email_access
+
+# =============================================================================
+# ADMIN AND FACILITIES TESTS
+# =============================================================================
+
+- test_story: id card replacement
+  steps:
+    - user: |
+        I lost my ID card
+      intent: id_card
+    - action: utter_id_card
+
+- test_story: parking pass request
+  steps:
+    - user: |
+        How to get parking pass?
+      intent: parking_pass
+    - action: utter_parking_pass
+
+- test_story: desk booking
+  steps:
+    - user: |
+        Book a desk for tomorrow
+      intent: desk_booking
+    - action: utter_desk_booking
+
+- test_story: cafeteria timings
+  steps:
+    - user: |
+        When is cafeteria open?
+      intent: cafeteria_time
+    - action: utter_cafeteria_time
+
+# =============================================================================
+# GENERAL INFORMATION TESTS
+# =============================================================================
+
+- test_story: company policies
+  steps:
+    - user: |
+        Show company policies
+      intent: company_policies
+    - action: utter_company_policies
+
+- test_story: employee directory
+  steps:
+    - user: |
+        How to find employee contacts?
+      intent: employee_directory
+    - action: utter_employee_directory
+
+- test_story: escalation matrix
+  steps:
+    - user: |
+        Who should I escalate issues to?
+      intent: escalation_matrix
+    - action: utter_escalation_matrix
+
+- test_story: contact support
+  steps:
+    - user: |
+        I need help
+      intent: contact_support
+    - action: utter_contact_support
+
+# =============================================================================
+# COMPLEX CONVERSATION FLOWS
+# =============================================================================
+
+- test_story: apply leave then check balance
+  steps:
+    - user: |
+        Apply for annual leave from 2024-12-25 to 2024-12-27
+      intent: apply_leave
+      entities:
+        - leave_type: annual leave
+        - from_date: 2024-12-25
+        - to_date: 2024-12-27
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: reason
+    - action: utter_ask_reason
+    - user: |
+        Christmas holidays
+      intent: apply_leave
+    - action: leave_form
+    - active_loop: null
+    - action: action_submit_leave
+    - user: |
+        What's my leave balance now?
+      intent: check_leave_balance
+    - action: action_check_leave_balance
+
+- test_story: log timesheet then check status
+  steps:
+    - user: |
+        Log 8 hours for today on coding work
+      intent: log_timesheet
+      entities:
+        - hours: 8
+        - date: today
+        - task: coding work
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - action: action_submit_timesheet
+    - active_loop: null
+    - user: |
+        Check my timesheet status
+      intent: check_timesheet_status
+    - action: action_check_timesheet_status
+
+- test_story: multiple queries in conversation
+  steps:
+    - user: |
+        hello
+      intent: greet
+    - action: utter_greet
+    - user: |
+        What's the leave policy?
+      intent: leave_policy
+    - action: utter_leave_policy
+    - user: |
+        How many leaves do I have?
+      intent: check_leave_balance
+    - action: action_check_leave_balance
+    - user: |
+        Apply for sick leave tomorrow
+      intent: apply_leave
+      entities:
+        - leave_type: sick leave
+        - from_date: tomorrow
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: to_date
+    - action: utter_ask_to_date
+    - user: |
+        tomorrow
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - requested_slot: reason
+    - action: utter_ask_reason
+    - user: |
+        medical appointment
+      intent: apply_leave
+    - action: leave_form
+    - active_loop: null
+    - action: action_submit_leave
+    - user: |
+        goodbye
+      intent: goodbye
+    - action: utter_goodbye
+
+# =============================================================================
+# EDGE CASES AND ERROR SCENARIOS
+# =============================================================================
+
+- test_story: form interruption and resumption
+  steps:
+    - user: |
+        Apply for leave
+      intent: apply_leave
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: leave_type
+    - action: utter_ask_leave_type
+    - user: |
+        What's the leave policy?
+      intent: leave_policy
+    - action: utter_leave_policy
+    - user: |
+        sick leave
+      intent: apply_leave
+    - action: leave_form
+    - slot_was_set:
+        - leave_type: sick leave
+        - requested_slot: from_date
+
+- test_story: form abandonment
+  steps:
+    - user: |
+        I want to apply for leave
+      intent: apply_leave
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: leave_type
+    - action: utter_ask_leave_type
+    - user: |
+        goodbye
+      intent: goodbye
+    - action: utter_goodbye
+
+- test_story: multiple leave types mentioned
+  steps:
+    - user: |
+        I need sick leave or annual leave from tomorrow
+      intent: apply_leave
+      entities:
+        - leave_type: sick leave
+        - from_date: tomorrow
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: to_date
+
+- test_story: past date application with warning
+  steps:
+    - user: |
+        Apply casual leave for 2024-11-20 to 2024-11-22
+      intent: apply_leave
+      entities:
+        - leave_type: casual leave
+        - from_date: 2024-11-20
+        - to_date: 2024-11-22
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: reason
+    - action: utter_ask_reason
+    - user: |
+        forgot to apply earlier
+      intent: apply_leave
+    - action: leave_form
+    - active_loop: null
+    - action: action_submit_leave
+
+- test_story: insufficient leave balance scenario
+  steps:
+    - user: |
+        Apply for vacation from 2024-12-01 to 2024-12-30
+      intent: apply_leave
+      entities:
+        - leave_type: vacation
+        - from_date: 2024-12-01
+        - to_date: 2024-12-30
+    - action: leave_form
+    - active_loop: leave_form
+    - slot_was_set:
+        - requested_slot: reason
+    - action: utter_ask_reason
+    - user: |
+        long vacation
+      intent: apply_leave
+    - action: leave_form
+    - active_loop: null
+    - action: action_submit_leave
+
+- test_story: very short task description
+  steps:
+    - user: |
+        Log timesheet for today
+      intent: log_timesheet
+      entities:
+        - date: today
+    - action: timesheet_form
+    - active_loop: timesheet_form
+    - slot_was_set:
+        - requested_slot: hours
+    - action: utter_ask_hours
+    - user: |
+        8
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - requested_slot: task
+    - action: utter_ask_task
+    - user: |
+        xx
+      intent: log_timesheet
+    - action: timesheet_form
+    - slot_was_set:
+        - task: null
+        - requested_slot: task
+    - action: utter_ask_task
+    - user: |
+        development and testing
+      intent: log_timesheet
+    - action: timesheet_form
+    - active_loop: null
+    - action: action_submit_timesheet

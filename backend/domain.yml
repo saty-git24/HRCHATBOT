@@ -1,0 +1,237 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - bot_challenge
+  - apply_leave
+  - check_leave_balance
+  - log_timesheet
+  - check_timesheet_status
+  - leave_policy
+  - timesheet_help
+  - wfh_policy
+  - holiday_list
+  - team_transfer
+  - salary_slip
+  - reimbursement_info
+  - tax_details
+  - bank_update
+  - laptop_issue
+  - network_issue
+  - software_install
+  - email_access
+  - id_card
+  - parking_pass
+  - desk_booking
+  - cafeteria_time
+  - company_policies
+  - employee_directory
+  - escalation_matrix
+  - contact_support
+
+entities:
+  - leave_type
+  - from_date
+  - to_date
+  - reason
+  - date
+  - hours
+  - task
+
+forms:
+  leave_form:
+    required_slots:
+      - leave_type
+      - from_date
+      - to_date
+      - reason
+    
+  timesheet_form:
+    required_slots:
+      - date
+      - hours
+      - task
+
+slots:
+  leave_type:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: leave_type
+        conditions:
+          - active_loop: leave_form
+            requested_slot: leave_type
+      - type: from_text
+        conditions:
+          - active_loop: leave_form
+            requested_slot: leave_type
+
+  from_date:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: leave_form
+            requested_slot: from_date
+
+  to_date:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: leave_form
+            requested_slot: to_date
+
+  reason:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: leave_form
+            requested_slot: reason
+
+  date:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: timesheet_form
+            requested_slot: date
+
+  hours:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: timesheet_form
+            requested_slot: hours
+
+  task:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: timesheet_form
+            requested_slot: task
+
+responses:
+  utter_default:
+    - text: "❓ I'm sorry, I didn't understand that. Can you please rephrase or ask something else?"
+
+  utter_greet:
+    - text: "Hello! 👋 How can I help you today? I can assist with leave applications, timesheet logging, and other HR queries."
+  
+  utter_goodbye:
+    - text: "Goodbye! 👋 Have a great day!"
+  
+  utter_iamabot:
+    - text: "I am your helpful HR assistant powered by Rasa. I can help with leave applications, timesheet management, and answer HR policy questions."
+
+  
+  # Enhanced form prompts for leave application
+  utter_ask_leave_type:
+    - text: "What type of leave would you like to apply for?\n📋 Available options:\n• Sick Leave\n• Annual Leave\n• Casual Leave\n• Emergency Leave\n• Vacation\n• Medical Leave\n• Maternity/Paternity Leave"
+  
+  utter_ask_from_date:
+    - text: "📅 Please enter the start date for your leave (YYYY-MM-DD format).\nYou can also say 'today' or 'tomorrow'."
+  
+  utter_ask_to_date:
+    - text: "📅 Please enter the end date for your leave (YYYY-MM-DD format).\nYou can also say 'today' or 'tomorrow'."
+  
+  utter_ask_reason:
+    - text: "📝 Would you like to provide a reason for your leave?\n(You can say 'no' or 'skip' if you don't want to provide one)"
+
+  # Enhanced form prompts for timesheet
+  utter_ask_date:
+    - text: "📅 What date are you filling the timesheet for?\nFormat: YYYY-MM-DD (or say 'today'/'yesterday')"
+  
+  utter_ask_hours:
+    - text: "⏰ How many hours did you work that day?\nYou can enter a number (e.g., 8, 4.5) or say 'half day'/'full day'"
+  
+  utter_ask_task:
+    - text: "🔧 What task(s) did you work on? Please provide a brief description.\nExamples: 'coding', 'client meetings', 'bug fixes', 'documentation'"
+
+  # Information responses
+  utter_leave_policy:
+    - text: "📋 Leave Policy: You are entitled to 24 paid leaves annually. Sick leaves require medical certificate for more than 3 days."
+  
+  utter_timesheet_help:
+    - text: "📝 Timesheet Help: You can log hours and tasks directly here. Just tell me the date, hours worked, and task description. Format: YYYY-MM-DD for dates."
+  
+  utter_wfh_policy:
+    - text: "🏠 WFH Policy: Work from home is allowed up to 10 days per month with prior manager approval. Hybrid working is encouraged."
+  
+  utter_holiday_list:
+    - text: "🎉 Holiday List: Check the HR portal for the official holiday calendar. Public holidays are automatically updated in the system."
+  
+  utter_team_transfer:
+    - text: "🔄 Team Transfer: Internal team transfers require approval from both current and new team managers, plus HR consent."
+  
+  utter_salary_slip:
+    - text: "💰 Salary Slip: Download your monthly salary slips from the HR portal under 'Payslips' section. Available by 2nd of each month."
+  
+  utter_reimbursement_info:
+    - text: "💳 Reimbursement: Submit expense claims via ERP system by the 5th of each month. Attach original receipts for amounts above $50."
+  
+  utter_tax_details:
+    - text: "📊 Tax Details: Your tax deductions and calculations are shown in monthly payslips. Form 16 available after March each year."
+  
+  utter_bank_update:
+    - text: "🏦 Bank Update: Update your salary account details in HRMS > Profile > Bank Information. Changes take 1 pay cycle to reflect."
+  
+  utter_laptop_issue:
+    - text: "💻 Laptop Issue: For hardware problems, contact IT helpdesk at ext. 1234 or raise a ticket at support.company.com."
+  
+  utter_network_issue:
+    - text: "🌐 Network Issue: Report connectivity problems at helpdesk.company.com or call IT support at ext. 1234."
+  
+  utter_software_install:
+    - text: "📦 Software Install: Email software@company.com with software name and business justification for installation requests."
+  
+  utter_email_access:
+    - text: "📧 Email Access: For Outlook/email issues, contact IT Security Team at security@company.com or ext. 1235."
+  
+  utter_id_card:
+    - text: "🆔 ID Card: Request ID card reissue from Admin portal > Services > ID Card. Bring passport photo and identity proof."
+  
+  utter_parking_pass:
+    - text: "🚗 Parking Pass: Apply for parking permits via Admin portal. Monthly passes cost $25, daily passes $5."
+  
+  utter_desk_booking:
+    - text: "🪑 Desk Booking: Reserve desks through the company mobile app or desk-booking.company.com. Book up to 7 days in advance."
+  
+  utter_cafeteria_time:
+    - text: "🍽️ Cafeteria: Open 8:00 AM – 6:00 PM weekdays. Lunch: 12-2 PM. Check daily menus on the company app."
+  
+  utter_company_policies:
+    - text: "📜 Company Policies: All policies are available on the internal portal at policies.company.com. Updated quarterly."
+  
+  utter_employee_directory:
+    - text: "👥 Employee Directory: Search for colleagues at directory.company.com or use the company mobile app's contact feature."
+  
+  utter_escalation_matrix:
+    - text: "📈 Escalation Matrix: Find escalation contacts in the intranet help section under 'Support & Escalation'."
+  
+  utter_contact_support:
+    - text: "🆘 Contact Support: Email support@company.com, call 1800-123-456, or use the help chat on the company portal."
+
+actions:
+  - action_submit_leave
+  - validate_leave_form
+  - action_submit_timesheet
+  - validate_timesheet_form
+  - action_check_leave_balance
+  - action_check_timesheet_status
+  - action_default_fallback
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true
